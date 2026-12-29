@@ -1,0 +1,173 @@
+:root{color-scheme:light;--ink:#4a423c;--paper:#fffdf6;--red:#cf604b;--sun:#ecc962;--grass:#ccd6ad;--blue:#5f869e;--hand:22px 27px 20px 29px/27px 21px 28px 22px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#f6efdf;color:var(--ink);font:600 18px/1.35 "Klee One","Hiragino Maru Gothic ProN",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+main{-webkit-text-stroke:.016em}
+main{position:relative;height:100%;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+section{position:absolute;inset:0}
+h1,h2,p{margin:0;font-weight:600}
+
+/* ボタン */
+button{font:inherit;color:inherit;cursor:pointer;min-height:56px;padding:8px 20px 10px;border-radius:var(--hand);background:var(--paper);border:2px solid var(--ink);box-shadow:3px 4px 0 #4a423c30;touch-action:manipulation}
+button:active{translate:0 4px;box-shadow:1px 1px 0 #4a423c30}
+button:focus-visible{outline:4px solid #1f5fc4;outline-offset:4px}
+.big{min-height:76px;border-radius:var(--hand);background:var(--red);color:#fff;font-size:28px;line-height:1.2}
+.big{-webkit-text-stroke:.028em}
+h1{font-weight:600}
+.big small{display:block;font-size:17px}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:var(--hand);box-shadow:3px 4px 0 #4a423c30;padding:14px 16px}
+#mute{position:absolute;right:14px;top:14px;width:56px;padding:0;display:grid;place-items:center;z-index:3}
+#mute svg{width:28px}
+#mute[aria-pressed=true] .wave,#mute[aria-pressed=false] .off{display:none}
+
+/* さいしょの 画面 */
+#title{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9vh 16px 24px;text-align:center}
+#title .big{min-width:260px;font-size:34px;min-height:88px}
+#title small{display:block;margin-top:22px;font:12px/1.5 "Hiragino Maru Gothic ProN",sans-serif;font-weight:700}
+h1{font-size:clamp(46px,11vw,112px);line-height:1.12;color:var(--ink);-webkit-text-stroke:10px #f6efdf;paint-order:stroke fill;letter-spacing:.04em}
+h1 span{display:block}
+
+/* ホーム。よこ長は 左に パネル、たて長は 上に パネル */
+#home{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr)}
+#panel{display:flex;flex-direction:column;gap:18px;padding:22px 22px 0}
+#yard{flex:1}
+.row{display:flex;gap:12px}.row button{flex:1;padding-inline:8px}
+#week .fire{display:flex;align-items:baseline;gap:8px;font-size:20px}
+#week .fire b{font-size:44px;font-weight:600;line-height:1;color:var(--red)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center;font-size:15px}
+.days i{display:grid;place-items:center;aspect-ratio:1;max-width:58px;width:100%;margin:3px auto 0;border-radius:50%;border:3px dashed #c9bda8;font-style:normal;font-size:20px;color:#fff}
+.days .on i{background:var(--red);border:2px solid var(--ink)}
+.days .now{color:var(--red)}
+.days .now:not(.on) i{border-color:var(--red)}
+.days .new i{animation:stamp .5s .5s cubic-bezier(.3,1.5,.5,1) both}
+#map{position:relative;overflow-y:auto;background:var(--grass);border-left:2px solid var(--ink);touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#rail{position:relative;margin:auto;width:min(100%,520px)}
+#rail svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sign{position:absolute;left:18px;background:var(--blue);color:#fff;border:2px solid var(--ink);border-radius:12px;padding:3px 14px 5px;font-size:20px}
+.st{position:absolute;translate:-50% -50%;width:104px;height:104px;border-radius:52% 48% 50% 50%/48% 52% 47% 53%;padding:0;font-size:24px;line-height:1.15}
+.st:active{translate:-50% calc(-50% + 4px)}
+.st small{display:block;font-size:17px;color:#7d6320}
+.st.ok{background:var(--sun)}
+/* 出発ボタン：いちばん目立たせる。ふくらんで、光が走る */
+#start{position:relative;overflow:hidden;min-height:clamp(140px,21vh,200px);border-width:3px;border-radius:38px 44px 34px 46px/44px 34px 46px 38px;font-size:clamp(46px,5.4vw,64px);display:flex;align-items:center;justify-content:center;gap:16px;box-shadow:0 0 0 7px var(--sun),4px 12px 0 7px #4a423c45;margin:8px 7px 14px;animation:go 1s ease-in-out infinite alternate}
+#start:active{translate:0 8px;box-shadow:0 0 0 7px var(--sun),1px 4px 0 7px #4a423c45}
+#start svg{flex:none;width:1.45em;height:1.45em;padding:.16em;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
+#start path{fill:var(--red);stroke:var(--red);stroke-width:2;stroke-linejoin:round}
+#start small{font-size:.4em;margin-top:2px}
+#start::after{content:"";position:absolute;inset:-20% auto -20% 0;width:22%;background:#ffffff59;transform:translateX(-160%) skewX(-20deg);animation:shine 2.4s ease-in infinite}
+@keyframes go{to{transform:scale(1.035)}}
+@keyframes shine{55%,to{transform:translateX(620%) skewX(-20deg)}}
+.row button{white-space:nowrap}.row small{font-size:13px;margin-left:5px;color:var(--red)}
+.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#toRush{background:var(--sun)}#toRush small{color:var(--ink)}
+#bar.last i{background:var(--red)}
+.seg{margin-left:auto;display:flex}.seg button{border-radius:20px 0 0 20px}.seg button+button{border-radius:0 20px 20px 0;border-left:0}.seg [aria-pressed=true]{background:var(--blue);color:#fff}
+#grid small{display:block;font-size:12px;letter-spacing:.1em;margin-top:3px}
+#grid .hard{background:#efb3a4}#grid .h2{background:#de8470}#grid .h3{background:var(--red);color:#fff}
+#ask small{font-size:.75em}
+#demo{white-space:nowrap;padding-inline:16px;touch-action:manipulation}
+.st.cur{width:124px;height:124px;background:var(--red);color:#fff;font-size:28px;animation:bob 1.2s ease-in-out infinite alternate}
+.goal{position:absolute;translate:-50% -50%;text-align:center;width:260px}
+
+/* れんしゅう。よこ長は 左に ことば、右に マス */
+#les{display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,35%) minmax(0,1fr);grid-template-areas:"h h" "a b" "p b" "f b";gap:12px 20px;padding:14px 20px 22px;touch-action:none}
+#les header{grid-area:h;display:flex;gap:14px;align-items:center;padding-right:70px}
+#quit{width:56px;padding:0;font-size:30px;line-height:1;touch-action:manipulation}
+#bar{flex:1;height:28px;border:2px solid var(--ink);border-radius:99px;background:var(--paper);overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--sun);border-right:2px solid var(--ink);transition:width .5s cubic-bezier(.3,1.5,.5,1)}
+#ask{grid-area:a;position:relative;background:var(--paper);border:2px solid var(--ink);border-radius:var(--hand);padding:16px;text-align:center;font-size:clamp(20px,2.7vw,30px);min-height:92px;display:grid;place-content:center}
+#ask::after{content:"";position:absolute;bottom:-13px;left:50%;width:20px;height:20px;background:var(--paper);border:solid var(--ink);border-width:0 2px 2px 0;rotate:45deg;translate:-50%}
+#ask b{font-weight:600;color:var(--red)}
+#ask.pop{animation:pop .3s cubic-bezier(.3,1.7,.5,1)}
+#pal{grid-area:p}
+#board{grid-area:b}
+#combo{position:absolute;left:50%;top:20px;translate:-50%;z-index:2;background:var(--blue);color:#fff;border:2px solid var(--ink);border-radius:99px;padding:2px 20px 4px;font-size:20px;white-space:nowrap;pointer-events:none}
+#combo.rec{background:var(--sun);color:var(--ink)}
+#combo.slow{background:#6d8752}
+#les.won>*{visibility:hidden}
+#combo:empty{display:none}
+#pal,#ask{cursor:pointer}
+#next{position:relative;overflow:hidden}
+#next.wait::after{content:"";position:absolute;inset:auto 0 0;height:9px;background:var(--sun);transform-origin:left;animation:fill var(--w) linear both}
+#foot{grid-area:f;display:grid;gap:14px;visibility:hidden;touch-action:manipulation}
+#foot.on{visibility:visible;animation:up .3s ease-out}
+
+/* 駅に ついた！ */
+#res{display:flex;flex-direction:column;align-items:center;gap:20px;padding:max(24px,7vh) 16px;text-align:center}
+#resBox{width:min(560px,100%);animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
+#resBox h2{font-size:clamp(34px,6vw,54px);line-height:1.2;color:var(--red)}
+#resBox p{font-size:22px;margin-top:6px}
+.stars{font-size:54px;line-height:1;color:var(--sun);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;letter-spacing:.1em}
+.stars i{font-style:normal;color:#e6dfcf}
+#resNext{min-width:240px}
+
+#resAgain{min-width:240px;min-height:76px;font-size:28px;background:var(--sun)}
+.nx{border:2px solid var(--ink);border-radius:var(--hand);padding:26px 10px}.nx span{background:var(--paper);border:2px solid var(--ink);border-radius:99px;padding:4px 18px 6px}
+
+/* じを えらぶ・きろく */
+.sheet{background:#f6efdf;display:flex;flex-direction:column;gap:14px;padding:14px 20px 20px}
+.sheet header{display:flex;align-items:center;gap:18px}
+h2{font-size:28px}
+#grid{flex:1;display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(10,minmax(0,1fr));gap:9px}
+#grid button{grid-area:var(--r)/calc(11 - var(--c));min-height:0;padding:0;font-size:clamp(26px,4vw,46px);border-radius:16px;line-height:1}
+#grid .ok{background:var(--sun)}
+#logBox{flex:1;overflow-y:auto;touch-action:pan-y;display:grid;gap:18px;align-content:start;width:min(820px,100%);margin:auto;padding-bottom:10px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.nums b{display:block;font-weight:600;font-size:22px;color:var(--red);white-space:nowrap}
+.wk{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wk span{white-space:nowrap}
+.wk button{white-space:nowrap;min-height:48px;padding:4px 16px 6px}.wk button:disabled{visibility:hidden}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:clamp(200px,34vh,320px);margin-top:14px;text-align:center;font-size:14px}
+.bars div{display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.bars i{display:block;background:var(--blue);border:2px solid var(--ink);border-radius:10px 10px 4px 4px;min-height:8px}
+.bars .none i{background:none;border:0;border-bottom:3px dashed #c9bda8;border-radius:0}
+.bars .now i{background:var(--red)}
+.note{font:14px/1.6 "Hiragino Maru Gothic ProN",sans-serif}
+
+#sure{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#4a423c88}
+#sure .card{display:grid;gap:16px;padding:28px;text-align:center;font-size:26px}
+
+/* まちがえた とき：すこし ゆれて、うすく 赤く */
+.shake{animation:shake .32s linear}
+#les::after{content:"";position:absolute;inset:0;background:#c8202033;opacity:0;pointer-events:none}
+#les.shake::after{animation:tint .45s ease-out}
+@keyframes shake{20%{transform:translateX(calc(var(--sh)*-1))}40%{transform:translateX(var(--sh))}60%{transform:translateX(calc(var(--sh)*-.6))}80%{transform:translateX(calc(var(--sh)*.4))}}
+@keyframes fill{from{transform:scaleX(0)}}
+@keyframes tint{from{opacity:1}}
+@keyframes pop{from{transform:scale(.6)}}
+@keyframes up{from{transform:translateY(60px)}}
+@keyframes bob{to{transform:translateY(-7px)}}
+@keyframes stamp{from{transform:scale(3);opacity:0}}
+
+/* たて長の 画面 */
+@media (orientation:portrait){
+  #home{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+  #panel{padding-right:22px;gap:14px}
+  #week{margin-right:72px}
+  #start{font-size:clamp(46px,9.5vw,88px)}
+  #yard{flex:none;height:clamp(84px,13vh,150px)}
+  #map{border-left:0;border-top:2px solid var(--ink)}
+  #les{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) minmax(0,26%);grid-template-areas:"h h" "a p" "b b" "f f"}
+  #ask::after{bottom:50%;left:auto;right:-13px;rotate:-45deg;translate:0 50%}
+  #ask{font-size:clamp(19px,3.8vw,32px);min-height:clamp(92px,13vh,150px)}
+  #foot{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+}
+@media (max-width:600px){
+  body{font-size:16px}
+  #home #panel{padding:14px 14px 0;gap:12px}#week{padding:10px 12px;margin-right:66px}.days{font-size:12px;gap:3px}#week .fire b{font-size:32px}
+  #les{padding:14px 12px 18px;gap:10px}
+  .bars{font-size:10px;gap:4px}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.nums b{font-size:19px}.wk{font-size:13px;gap:4px}.wk button{padding-inline:10px}#week .fire{font-size:16px}.sheet{padding:12px 12px 16px}.sheet header{gap:8px}.sheet h2{font-size:20px}.seg button{padding-inline:10px;font-size:14px}#start{min-height:104px;font-size:38px;margin:6px 7px 12px}.row{gap:8px}.row button{padding-inline:2px;font-size:14px}
+}
+/* たて長は 5れつで ならべる */
+@media (orientation:portrait){#grid{grid-template:repeat(10,minmax(0,1fr))/repeat(5,minmax(0,1fr))}#grid button{grid-area:var(--c)/var(--r)}}
+/* 高さが ない 画面（スマホの よこ） */
+@media (orientation:landscape) and (max-height:520px){
+  #home #panel{gap:10px;padding:10px 12px 0}#week{padding:8px 12px}#week .fire b{font-size:26px}.days{margin-top:2px;font-size:11px}.days i{max-width:30px;font-size:13px}
+  button{min-height:44px}.big{min-height:52px;font-size:20px}.big small{font-size:13px}#start{min-height:104px;font-size:32px;margin:6px 6px 14px}.row{gap:6px}.row button{padding-inline:2px;font-size:13px}#grid button{min-height:0;font-size:22px}
+  .four{grid-template-columns:1.75fr 1.05fr 1.05fr .7fr}.row small{display:none}#res{flex-flow:row wrap;justify-content:center;align-content:start}#resBox{flex:0 0 100%}#resNext,#resAgain{min-width:180px;min-height:52px;font-size:20px}
+  #title{padding:5vh 16px 8px}#title .big{min-height:60px;font-size:26px}#title small{margin-top:12px}h1{font-size:15vh}
+  #ask{min-height:56px;padding:8px;font-size:18px}#foot{gap:8px}#les{padding-block:10px;gap:10px 16px}
+  #res{padding:8px 90px;gap:8px}#resBox{padding:8px}#resBox h2{font-size:26px}#resBox p{font-size:16px}.stars{font-size:34px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

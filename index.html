@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>書き順でんしゃ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f6efdf">
+  <meta name="description" content="指で書くと線路ができて、でんしゃが走る。ひらがなの書き順を覚えるゲームです。">
+
+  <!-- SNSでシェアしたときのカード -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="いおりゲームズ">
+  <meta property="og:title" content="書き順でんしゃ">
+  <meta property="og:description" content="指で書くと線路ができて、でんしゃが走る。ひらがなの書き順を覚えるゲームです。">
+  <meta property="og:url" content="https://glico800.github.io/iori-kakijun-densha/">
+  <meta property="og:image" content="https://glico800.github.io/iori-kakijun-densha/ogp.png">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <!-- 絵は ぜんぶ この canvas に かく。上に ボタンなどを かさねる -->
+  <canvas id="cv" role="img" aria-label="ひらがなの線路とでんしゃ"></canvas>
+
+  <!-- さいしょの 画面 -->
+  <section id="title">
+    <h1><span>書き順</span><span>でんしゃ</span></h1>
+    <div><button id="go" class="big" type="button">はじめる</button>
+    <small>作：いおり・glico<br>声：VOICEVOX:四国めたん／ずんだもん／玄野武宏／白上虎太郎／春日部つむぎ／雨晴はう<br>字の線：KanjiVG © Ulrich Apel CC BY-SA 3.0</small></div>
+  </section>
+
+  <!-- 駅の マップ（ホーム） -->
+  <section id="home" hidden>
+    <div id="panel">
+      <div class="card" id="week"></div>
+      <button id="start" class="big" type="button"></button>
+      <div class="row four"><button id="toRush" type="button"></button><button id="toHard" type="button"></button><button id="toPick" type="button">字を選ぶ</button><button id="toLog" type="button">記録</button></div>
+      <div id="yard"></div>
+    </div>
+    <div id="map"></div>
+  </section>
+
+  <!-- れんしゅう -->
+  <section id="les" hidden>
+    <header><button id="quit" type="button" aria-label="やめる">×</button><button id="demo" type="button">お手本</button><div id="bar"><i></i></div></header>
+    <div id="combo"></div>
+    <div id="ask" aria-live="polite"></div>
+    <div id="pal"></div>
+    <div id="board"></div>
+    <footer id="foot"><button id="again" type="button">もう一度</button><button id="next" class="big" type="button">次へ</button></footer>
+  </section>
+
+  <!-- 駅に ついた！ と スタンプ -->
+  <section id="res" hidden><div id="resBox"></div><button id="resAgain" type="button" hidden>もう一回！</button><button id="resNext" class="big" type="button">次へ</button></section>
+
+  <!-- じを えらぶ -->
+  <section id="pick" class="sheet" hidden><header><button class="back" type="button">戻る</button><h2>字を選ぶ</h2><div class="seg"><button id="mWrite" type="button">書く</button><button id="mMark" type="button">苦手に印</button></div></header><p id="pickNote"></p><div id="grid"></div></section>
+
+  <!-- きろく（おうちの人むけ） -->
+  <section id="log" class="sheet" hidden><header><button class="back" type="button">戻る</button><h2>記録</h2></header><div id="logBox"></div></section>
+
+  <!-- やめる？ -->
+  <div id="sure" hidden><div class="card"><p>ここでやめる？</p><button id="stay" class="big" type="button">続ける</button><button id="leave" type="button">やめる</button></div></div>
+
+  <button id="mute" type="button" aria-pressed="false" aria-label="音を消す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l5 4v-13l-5 4z" fill="currentColor"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+</main>
+
+<script src="kana.js"></script>
+<script src="voice.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
