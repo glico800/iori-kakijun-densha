@@ -25,6 +25,7 @@ const RUSH_SEC = 60;      // 記録チャレンジは 何秒か
 const RUSH_WAIT = .15;    // 記録チャレンジで、つぎの 字まで 何秒か
 // 1周するごとに 線路の けしきが かわる。[名前, 地図の 色, れんしゅうの 色, かけた ときの 色, かざり]。ふやしても いい
 const WORLDS = [['野原の線路', '#ccd6ad', '#e2eaea', '#e3e9cf', ''], ['夜の線路', '#5b678a', '#5b678a', '#727da0', 'star'], ['海の線路', '#a5ccd3', '#b7d7dc', '#cfe5e3', 'bubble'], ['宇宙の線路', '#5f5677', '#5f5677', '#796f94', 'planet'], ['雪の線路', '#cfdde6', '#cfdde6', '#e0eaf0', 'snow']];
+const MARKS = [['少し苦手', 1], ['苦手', 2], ['かなり苦手', 3]];   // 「苦手を入力」で えらべる 強さ（ことば, 段階）。段階が 高いほど ヒントが 多い
 const COLORS = ['#dd7a66', '#6f9db8', '#8fae74', '#a68bb3'];   // 1かくめ、2かくめ… の 色
 const ROWS = ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'やゆよ', 'らりるれろ', 'わをん'];
 
@@ -280,16 +281,24 @@ function arrive() {
 $('resNext').onclick = () => { if (early()) return; const f = steps.shift(); f ? f() : goHome(); };
 
 // ================= じを えらぶ =================
-let marking = false;             // 苦手な字に 印を つける モード
-function openPick(mark = false) { show('pick'); if (!mark) speak('pick'); setMark(mark); }
-function setMark(m) {
-  marking = m; $('mWrite').setAttribute('aria-pressed', !m); $('mMark').setAttribute('aria-pressed', m); $('pickNote').textContent = m ? 'タッチするたびに変わるよ。● が多いほど、ヒントが多い' : '書きたい字をタッチしてね';
+// 「書く字」を えらぶ 画面と、「苦手を入力」の 画面は おなじ 字の 表を つかう。
+// 苦手を入力：紙に 書いて 練習したときなど、ゲームの 外で 分かった 苦手な 字を 入れる
+let marking = false, mark = 2;   // mark: いま えらんでいる 強さ
+function openPick(m = false) { marking = m; show('pick'); speak(m ? 'nyu' : 'pick'); drawPick(); }
+function drawPick() {
+  const h = hard(); $('pickName').textContent = marking ? '苦手を入力' : '字を選ぶ'; $('levels').hidden = $('pickFoot').hidden = !marking;
+  $('pickNote').textContent = marking ? '紙で間違えた字や、苦手な字をタッチ。もう一度タッチすると消えるよ' : '書きたい字をタッチしてね';
+  $('levels').innerHTML = MARKS.map(([n, lv]) => `<button type="button" class="h${lv}" data-lv="${lv}" aria-pressed="${lv === mark}">${n}<small>${lamps(lv)}</small></button>`).join('');
+  $('pickCount').innerHTML = h.length ? `苦手な字 <b>${h.length}</b>文字` : 'まだ入っていないよ'; $('drill').disabled = !h.length;
   $('grid').innerHTML = ROWS.map((r, i) => [...r].map((c, j) => { const row = r.length < 5 ? j * 2 : j, d = save.ch[c] || {}; return `<button type="button" class="${d.w ? 'hard h' + d.lv : d.ok ? 'ok' : ''}" style="--c:${i + 1};--r:${row + 1}" data-c="${c}">${c}${d.w ? `<small>${lamps(d.lv)}</small>` : ''}</button>`; }).join('')).join('');
 }
-$('mWrite').onclick = () => setMark(false); $('mMark').onclick = () => setMark(true);
-$('toPick').onclick = () => openPick();
-$('grid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (!marking) { startFree(b.dataset.c); return; } const d = chOf(b.dataset.c); if (!d.w) { d.w = true; d.lv = 1; } else if (d.lv < 3) d.lv++; else d.w = false;      // なし → ● → ●● → ●●● → なし
-  store(); tone('triangle', d.w ? 700 : 500, d.w ? 900 : 400, .12, .25); setMark(true); });
+$('toPick').onclick = () => openPick(); $('toMark').onclick = () => openPick(true); $('drill').onclick = startHard;
+$('levels').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mark = +b.dataset.lv; tone('triangle', 600, 700, .1, .2); drawPick(); });
+$('grid').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; if (!marking) { startFree(b.dataset.c); return; }
+  const d = chOf(b.dataset.c); if (d.w && d.lv === mark) d.w = false; else { d.w = true; d.lv = mark; d.last = 0; d.due = 0; d.r = 0; }      // last を 0 に すると、つぎの 練習で さきに 出る
+  store(); tone('triangle', d.w ? 700 : 500, d.w ? 900 : 400, .12, .25); drawPick();
+});
 document.querySelectorAll('.back').forEach(b => b.onclick = goHome);
 
 // ================= きろくを 見る =================

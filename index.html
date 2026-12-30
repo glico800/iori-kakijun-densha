@@ -21,7 +21,7 @@
   <link rel="icon" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=swap">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main id="stage">
@@ -40,7 +40,7 @@
     <div id="panel">
       <div class="card" id="week"></div>
       <button id="start" class="big" type="button"></button>
-      <div class="row four"><button id="toRush" type="button"></button><button id="toHard" type="button"></button><button id="toPick" type="button">字を選ぶ</button><button id="toLog" type="button">記録</button></div>
+      <div class="row four"><button id="toRush" type="button"></button><button id="toHard" type="button"></button><button id="toMark" type="button">苦手を入力</button><button id="toPick" type="button">字を選ぶ</button><button id="toLog" type="button">記録</button></div>
       <div id="yard"></div>
     </div>
     <div id="map"></div>
@@ -59,8 +59,8 @@
   <!-- 駅に ついた！ と スタンプ -->
   <section id="res" hidden><div id="resBox"></div><button id="resAgain" type="button" hidden>もう一回！</button><button id="resNext" class="big" type="button">次へ</button></section>
 
-  <!-- じを えらぶ -->
-  <section id="pick" class="sheet" hidden><header><button class="back" type="button">戻る</button><h2>字を選ぶ</h2><div class="seg"><button id="mWrite" type="button">書く</button><button id="mMark" type="button">苦手に印</button></div></header><p id="pickNote"></p><div id="grid"></div></section>
+  <!-- 字を えらぶ・苦手を 入力 -->
+  <section id="pick" class="sheet" hidden><header><button class="back" type="button">戻る</button><h2 id="pickName"></h2></header><p id="pickNote"></p><div id="levels"></div><div id="grid"></div><div id="pickFoot"><p id="pickCount" aria-live="polite"></p><button id="drill" class="big" type="button">特訓する</button></div></section>
 
   <!-- きろく（おうちの人むけ） -->
   <section id="log" class="sheet" hidden><header><button class="back" type="button">戻る</button><h2>記録</h2></header><div id="logBox"></div></section>
@@ -71,8 +71,9 @@
   <button id="mute" type="button" aria-pressed="false" aria-label="音を消す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l5 4v-13l-5 4z" fill="currentColor"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 </main>
 
-<script src="kana.js"></script>
-<script src="voice.js"></script>
-<script src="main.js"></script>
+<!-- ?v= は、直したあとに 古い ファイルが 残らないように つける 番号。直したら 1つ ふやす -->
+<script src="kana.js?v=2"></script>
+<script src="voice.js?v=2"></script>
+<script src="main.js?v=2"></script>
 </body>
 </html>
