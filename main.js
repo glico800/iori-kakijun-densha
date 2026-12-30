@@ -13,6 +13,7 @@ const AGAIN = 2;          // 間違えた字を、なんもん あとに また�
 const MIX = 2;            // 出発の れんしゅうに、復習の字を なん文字 まぜるか（字が 多い 駅では 1文字）
 const MAX_Q = 7;          // 1ゲームは いちばん 長くて なんもんか
 const HARD_N = 3;         // 苦手特訓 1回で なん文字 やるか
+const PAPER_DAYS = 14;    // 苦手特訓の 画面に、入力した 日を なん日ぶん 出すか
 const HARD_Q = 9;         // 苦手特訓は いちばん 長くて なんもんか
 const COMEBACK = [1, 3, 7];   // クリアした字を、なん日あとに もういちど 出すか
 const TOO_FAST = 260;     // 復習で、これより 速く書いたら「もう少しゆっくり」と 言う（1びょうに すすむ 長さ）
@@ -75,13 +76,14 @@ const don = () => { tone('sine', 170, 50, .25, .7); tone('triangle', 1200, 1600,
 const poo = () => { for (const f of [440, 554]) tone('triangle', f, f, .55, .16); };                                             // プワーン
 
 // ================= きろく（この タブレットの 中に のこす） =================
-// st: 駅ごとの ★、 lap: なん周目か、 best: 記録チャレンジの 最高、 days: 日ごとの { sec: あそんだ秒, n: ついた駅の数 }、 ch: 字ごとの { ok, miss, last, w: 苦手か, lv: 苦手の 段階, x: 間違えた もんだいの 数, due: つぎに 復習する とき, r: 復習が なん回 すんだか }
+// paper: 日ごとの「苦手を入力」で 入れた 字、 st: 駅ごとの ★、 lap: なん周目か、 best: 記録チャレンジの 最高、 days: 日ごとの { sec: あそんだ秒, n: ついた駅の数 }、 ch: 字ごとの { ok, miss, last, w: 苦手か, lv: 苦手の 段階, x: 間違えた もんだいの 数, due: つぎに 復習する とき, r: 復習が なん回 すんだか }
 const KEY = 'iori-kakijun-densha';
 let save = { st: {}, days: {}, ch: {} };
 try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 for (const d of Object.values(save.ch)) if (d.w && d.lv === undefined) d.lv = Math.max(1, (d.miss >= 6 ? 3 : d.miss >= 3 ? 2 : 1) - (d.s || 0));      // 前の 形の きろくから ひきつぐ
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 const dayKey = (off = 0) => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() + off); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+if (!save.paper) { const L = Object.keys(save.ch).filter(c => save.ch[c].w && save.ch[c].last === 0).join(''); save.paper = L ? { [dayKey()]: L } : {}; }      // 日を おぼえる 前に 入力した 字は、今日の ぶんに する
 const today = () => save.days[dayKey()] || (save.days[dayKey()] = { sec: 0, n: 0 });
 const played = off => !!(save.days[dayKey(off)] && save.days[dayKey(off)].n);
 function streak() {             // なん日 れんぞくか。REST_DAYS 日までの おやすみは ゆるす
@@ -129,7 +131,7 @@ const weak = (n, not = []) => { const s = c => (save.ch[c].w ? 50 : 0) + save.ch
 
 // ================= 画面の きりかえ =================
 let screen = 'title', time = 0, W = 1, H = 1, dpr = 1;
-function show(s) { screen = s; $('bar').classList.remove('last'); for (const id of ['title', 'home', 'les', 'res', 'pick', 'log']) $(id).hidden = id !== s; $('mute').hidden = s === 'pick' || s === 'log'; $('sure').hidden = true; bits = []; resize(); }
+function show(s) { screen = s; $('bar').classList.remove('last'); for (const id of ['title', 'home', 'les', 'res', 'pick', 'log', 'dojo']) $(id).hidden = id !== s; $('mute').hidden = ['pick', 'log', 'dojo'].includes(s); $('sure').hidden = true; bits = []; resize(); }
 function resize() { W = stage.clientWidth; H = stage.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = H * dpr; }
 
 function weekHtml(fresh) {      // 日〜土の スタンプ
@@ -177,7 +179,7 @@ function drawWorld() {
 function goHome() { lesson = null; show('home'); renderHome(); }
 $('map').addEventListener('click', e => { const b = e.target.closest('.st'); if (b && !b.disabled) startStation(+b.dataset.i); });
 $('yard').onclick = () => { const n = riders(); poo(); if (n) speak('y' + (Math.random() * n | 0) % PALS.length); };                   // でんしゃを さわると へんじする
-$('toHard').onclick = startHard;
+$('toHard').onclick = openDojo;
 $('toRush').onclick = startRush;
 // 全部の 駅に 着いたら、つぎの 周へ。★は 新しく なる。苦手や 時間の 記録、のっている どうぶつは そのまま
 $('start').onclick = () => { if (nowSt() < 0) { save.lap = lap() + 1; save.st = {}; store(); } startStation(nowSt()); };
@@ -198,7 +200,11 @@ function draw1() { if (!bag.length) { const k = known(), ok = k.filter(c => !sav
 function startRush() { bag = []; lesson = null; begin({ st: -1, rush: true, told: true, n: 0, left: RUSH_SEC, say: 'rush', list: [draw1(), draw1()] }); }
 function startFree(ch) { begin({ free: true, list: [{ m: 'solo', ch }, { m: 'solo', ch }] }); }
 // 苦手特訓：苦手な字だけを、ヒントなしで 正しく かけるまで くりかえす。1回は 短く、のこりは つぎの 特訓で
-function startHard() { const L = hard().sort((a, b) => save.ch[a].last - save.ch[b].last).slice(0, HARD_N); if (!L.length) { openPick(true); return; } begin({ st: -1, hard: true, say: 'hard', list: L.map(ch => ({ m: 'solo', ch })) }); }
+// chosen: えらんだ 字だけを やるとき（1回に HARD_Q 文字まで。のこりは つぎに 先に 出る）
+function startHard(chosen) {
+  const L = (chosen || hard()).sort((a, b) => chOf(a).last - chOf(b).last).slice(0, chosen ? HARD_Q : HARD_N); if (!L.length) return;
+  begin({ st: -1, hard: true, say: 'hard', list: L.map(ch => ({ m: 'solo', ch })) });
+}
 // なれている 字ばかりなら、さいしょから とっきゅう
 const used = c => { const d = save.ch[c]; return d && d.ok >= 3 && d.miss <= d.ok; };
 function begin(l) {
@@ -292,11 +298,32 @@ function drawPick() {
   $('pickCount').innerHTML = h.length ? `苦手な字 <b>${h.length}</b>文字` : 'まだ入っていないよ'; $('drill').disabled = !h.length;
   $('grid').innerHTML = ROWS.map((r, i) => [...r].map((c, j) => { const row = r.length < 5 ? j * 2 : j, d = save.ch[c] || {}; return `<button type="button" class="${d.w ? 'hard h' + d.lv : d.ok ? 'ok' : ''}" style="--c:${i + 1};--r:${row + 1}" data-c="${c}">${c}${d.w ? `<small>${lamps(d.lv)}</small>` : ''}</button>`; }).join('')).join('');
 }
-$('toPick').onclick = () => openPick(); $('toMark').onclick = () => openPick(true); $('drill').onclick = startHard;
+$('toPick').onclick = () => openPick(); $('toMark').onclick = () => openPick(true); $('drill').onclick = openDojo;
+
+// ================= 苦手特訓：どの 字を やるか えらぶ =================
+// 入力した 日ごとの まとまりと、「ゲームで間違えた字など」。まとまりごとでも、1文字ずつ えらんでも できる
+let chosen = new Set();
+function groups() {
+  const days = Object.keys(save.paper).filter(k => save.paper[k]).sort().reverse().slice(0, PAPER_DAYS), seen = days.map(k => save.paper[k]).join(''), rest = hard().filter(c => !seen.includes(c));
+  const G = days.map(k => ({ name: (k === dayKey() ? '今日' : k === dayKey(-1) ? '昨日' : `${+k.slice(5, 7)}/${+k.slice(8)} に`) + '入力した字', L: [...save.paper[k]] }));
+  return rest.length ? [...G, { name: G.length ? 'ほかの苦手な字' : '苦手な字', L: rest }] : G;
+}
+function openDojo() { if (!groups().length) { openPick(true); return; } chosen = new Set(); show('dojo'); drawDojo(); $('dojoBox').scrollTop = 0; }
+function drawDojo() {
+  $('dojoBox').innerHTML = groups().map((G, i) => `<div class="card"><h3>${G.name}</h3><div class="chips">${G.L.map(c => { const d = chOf(c); return `<button type="button" data-c="${c}" class="${d.w ? 'h' + d.lv : 'done'}" aria-pressed="${chosen.has(c)}">${c}<small>${d.w ? lamps(d.lv) : 'クリア'}</small></button>`; }).join('')}</div><button type="button" class="all" data-g="${i}">この${G.L.length}文字を特訓</button></div>`).join('');
+  const n = chosen.size; $('dojoGo').textContent = n ? `選んだ${n}文字を特訓` : 'おまかせで特訓'; $('dojoGo').disabled = !n && !hard().length;
+}
+$('dojoBox').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; if (b.dataset.g) { startHard(groups()[b.dataset.g].L); return; }
+  const c = b.dataset.c; if (!chosen.delete(c)) chosen.add(c); tone('triangle', chosen.has(c) ? 700 : 500, chosen.has(c) ? 900 : 400, .12, .25); drawDojo();
+});
+$('dojoGo').onclick = () => startHard(chosen.size ? [...chosen] : null);
+
 $('levels').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mark = +b.dataset.lv; tone('triangle', 600, 700, .1, .2); drawPick(); });
 $('grid').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; if (!marking) { startFree(b.dataset.c); return; }
-  const d = chOf(b.dataset.c); if (d.w && d.lv === mark) d.w = false; else { d.w = true; d.lv = mark; d.last = 0; d.due = 0; d.r = 0; }      // last を 0 に すると、つぎの 練習で さきに 出る
+  const d = chOf(b.dataset.c); const k = dayKey(), c = b.dataset.c; save.paper[k] = (save.paper[k] || '').replace(c, '');      // 入れた 日も おぼえる
+  if (d.w && d.lv === mark) d.w = false; else { save.paper[k] += c; d.w = true; d.lv = mark; d.last = 0; d.due = 0; d.r = 0; }      // last を 0 に すると、つぎの 練習で さきに 出る
   store(); tone('triangle', d.w ? 700 : 500, d.w ? 900 : 400, .12, .25); drawPick();
 });
 document.querySelectorAll('.back').forEach(b => b.onclick = goHome);

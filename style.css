@@ -114,6 +114,12 @@ h2{font-size:28px}
 #grid{flex:1;display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(10,minmax(0,1fr));gap:9px}
 #grid button{grid-area:var(--r)/calc(11 - var(--c));min-height:0;padding:0;font-size:clamp(26px,4vw,46px);border-radius:16px;line-height:1}
 #grid .ok{background:var(--sun)}
+#dojoBox{flex:1;overflow-y:auto;touch-action:pan-y;display:grid;gap:14px;align-content:start;width:min(820px,100%);margin-inline:auto;padding:0 6px 8px 0}
+#dojoBox .card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center}
+h3{margin:0;font-size:22px;font-weight:600}@media (max-width:600px){h3{font-size:17px!important}#dojoBox .all{font-size:15px!important;padding-inline:12px}}#dojoBox .all{grid-area:1/2;background:var(--sun);min-height:50px;font-size:17px;white-space:nowrap}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}.chips button{width:68px;height:72px;padding:0;font-size:32px;line-height:1;border-radius:16px}.chips small{display:block;font-size:11px;margin-top:4px}
+.chips .h1{background:#efb3a4}.chips .h2{background:#de8470}.chips .h3{background:var(--red);color:#fff}.chips .h0{background:#f7d9d0}
+.chips [aria-pressed=true]{box-shadow:0 0 0 5px var(--blue)}#dojoGo{align-self:center;min-width:min(340px,100%)}#dojoGo:disabled{opacity:.4}
 #logBox{flex:1;overflow-y:auto;touch-action:pan-y;display:grid;gap:18px;align-content:start;width:min(820px,100%);margin:auto;padding-bottom:10px}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .nums b{display:block;font-weight:600;font-size:22px;color:var(--red);white-space:nowrap}

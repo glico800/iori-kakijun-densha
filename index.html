@@ -21,7 +21,7 @@
   <link rel="icon" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=swap">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <main id="stage">
@@ -62,6 +62,9 @@
   <!-- 字を えらぶ・苦手を 入力 -->
   <section id="pick" class="sheet" hidden><header><button class="back" type="button">戻る</button><h2 id="pickName"></h2></header><p id="pickNote"></p><div id="levels"></div><div id="grid"></div><div id="pickFoot"><p id="pickCount" aria-live="polite"></p><button id="drill" class="big" type="button">特訓する</button></div></section>
 
+  <!-- 苦手特訓：どの 字を やるか えらぶ -->
+  <section id="dojo" class="sheet" hidden><header><button class="back" type="button">戻る</button><h2>苦手特訓</h2></header><p>やりたい字をタッチして選んでね。まとめて全部もできるよ</p><div id="dojoBox"></div><button id="dojoGo" class="big" type="button"></button></section>
+
   <!-- きろく（おうちの人むけ） -->
   <section id="log" class="sheet" hidden><header><button class="back" type="button">戻る</button><h2>記録</h2></header><div id="logBox"></div></section>
 
@@ -72,8 +75,8 @@
 </main>
 
 <!-- ?v= は、直したあとに 古い ファイルが 残らないように つける 番号。直したら 1つ ふやす -->
-<script src="kana.js?v=2"></script>
-<script src="voice.js?v=2"></script>
-<script src="main.js?v=2"></script>
+<script src="kana.js?v=3"></script>
+<script src="voice.js?v=3"></script>
+<script src="main.js?v=3"></script>
 </body>
 </html>
